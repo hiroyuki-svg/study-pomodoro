@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>勉強用ポモドーロタイマー</title>
+  <meta name="description" content="集中と休憩をくり返す、受験勉強用のポモドーロタイマー">
+  <meta name="theme-color" content="#1A2C25">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="勉強タイマー">
+  <link rel="preload" href="fonts/KleeOne-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main class="board">
+    <header class="head">
+      <h1 id="title">勉強用ポモドーロタイマー</h1>
+      <div class="record">
+        <div class="tally" id="tally" aria-hidden="true"></div>
+        <p id="record">今日の集中 0回</p>
+      </div>
+    </header>
+
+    <section class="clock">
+      <p class="mode" id="mode">集中</p>
+      <p class="time" id="time" role="timer" aria-live="off"></p>
+      <div class="line" aria-hidden="true"><span id="bar"></span></div>
+      <p class="next" id="next"></p>
+
+      <div class="buttons">
+        <button class="btn primary" id="start" type="button">開始</button>
+        <button class="btn" id="stop" type="button" disabled>停止</button>
+        <button class="btn" id="reset" type="button">リセット</button>
+      </div>
+      <p class="keyhint">スペースキーでも開始・停止できます</p>
+    </section>
+
+    <section class="settings" aria-label="時間の設定">
+      <div class="setting" data-mode="focus">
+        <span>集中</span>
+        <div class="stepper">
+          <button type="button" data-step="-5" aria-label="集中時間を5分減らす">−</button>
+          <label><span class="sr-only">集中時間</span><input id="focus-min" type="number" min="1" max="180" inputmode="numeric">分</label>
+          <button type="button" data-step="5" aria-label="集中時間を5分増やす">＋</button>
+        </div>
+        <div class="presets" data-target="focus">
+          <button type="button" data-min="25">25分</button>
+          <button type="button" data-min="45">45分</button>
+          <button type="button" data-min="50">50分</button>
+          <button type="button" data-min="60">60分</button>
+          <button type="button" data-min="90">90分</button>
+        </div>
+      </div>
+
+      <div class="setting" data-mode="break">
+        <span>休憩</span>
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="休憩時間を1分減らす">−</button>
+          <label><span class="sr-only">休憩時間</span><input id="break-min" type="number" min="1" max="60" inputmode="numeric">分</label>
+          <button type="button" data-step="1" aria-label="休憩時間を1分増やす">＋</button>
+        </div>
+        <div class="presets" data-target="break">
+          <button type="button" data-min="5">5分</button>
+          <button type="button" data-min="10">10分</button>
+          <button type="button" data-min="15">15分</button>
+          <button type="button" data-min="20">20分</button>
+        </div>
+      </div>
+
+      <div class="name-setting">
+        <label for="name">表示名</label>
+        <input id="name" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="ニックネームがおすすめ">
+        <small>表示名はどこにも保存されず、ページを閉じると消えます</small>
+      </div>
+
+      <p class="settings-note" id="settings-note">時間は1分単位で自由に変えられます（集中は最大180分、休憩は最大60分）</p>
+    </section>
+
+    <p class="sr-only" id="announce" aria-live="assertive"></p>
+  </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

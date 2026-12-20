@@ -1,0 +1,385 @@
+/* フォント：Klee One（SIL Open Font License 1.1 / fonts/OFL.txt）
+   このページで使う文字だけに絞った版を同梱している */
+@font-face {
+  font-family: "Klee One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/KleeOne-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Klee One";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/KleeOne-SemiBold.woff2") format("woff2");
+}
+
+:root {
+  --board: #22382F;
+  --board-deep: #1A2C25;
+  --chalk: #ECEFE8;
+  --chalk-soft: rgba(236, 239, 232, .55);
+  --chalk-faint: rgba(236, 239, 232, .18);
+  --yellow: #F0D477;
+  --blue: #9CCBE6;
+
+  --mode: var(--yellow);
+
+  --font: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
+body.is-break { --mode: var(--blue); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+html { background: var(--board-deep); }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--chalk);
+  font-family: var(--font);
+  line-height: 1.7;
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 黒板の色むら：画面に固定した層 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, var(--board) 0%, var(--board) 45%, var(--board-deep) 100%);
+}
+
+/* 黒板のかすれ（チョークの粉） */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .8 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.board {
+  position: relative;
+  max-width: 880px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding:
+    calc(clamp(28px, 5vh, 48px) + env(safe-area-inset-top))
+    calc(clamp(20px, 5vw, 56px) + env(safe-area-inset-right))
+    calc(40px + env(safe-area-inset-bottom))
+    calc(clamp(20px, 5vw, 56px) + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+}
+
+/* 上段：題名と今日の記録 */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(18px, 2.6vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.record {
+  text-align: right;
+  font-size: 14px;
+  color: var(--chalk-soft);
+}
+
+.record p { margin: 0; }
+
+.tally {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 28px;
+  margin-bottom: 4px;
+  max-width: 280px;
+  margin-left: auto;
+}
+
+.tally svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--chalk);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  fill: none;
+  opacity: .9;
+}
+
+/* 中央：残り時間 */
+.clock {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 0;
+  text-align: center;
+}
+
+.mode {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 600;
+  color: var(--mode);
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+}
+
+.time {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(104px, 24vw, 220px);
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--chalk);
+  text-shadow: 0 0 1px rgba(236, 239, 232, .6);
+}
+
+/* 数字ごとに幅を固定して、1秒ごとに揺れないようにする */
+.time .d { display: inline-block; width: 0.6em; text-align: center; }
+.time .c { display: inline-block; width: 0.32em; text-align: center; color: var(--mode); }
+
+/* チョークで引いた進み具合の線 */
+.line {
+  position: relative;
+  width: min(560px, 90%);
+  height: 3px;
+  margin-top: 12px;
+  background: var(--chalk-faint);
+  border-radius: 2px;
+}
+
+.line span {
+  position: absolute;
+  inset: 0;
+  background: var(--mode);
+  border-radius: 2px;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.next {
+  margin: 14px 0 0;
+  font-size: 15px;
+  color: var(--chalk-soft);
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 36px;
+  flex-wrap: wrap;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  white-space: nowrap;
+  min-width: 112px;
+  padding: 11px 26px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--chalk);
+  background: transparent;
+  border: 1.5px solid var(--chalk-soft);
+  border-radius: 6px;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.btn:hover:not(:disabled) { border-color: var(--chalk); background: var(--chalk-faint); }
+
+.btn.primary {
+  color: var(--board-deep);
+  background: var(--mode);
+  border-color: var(--mode);
+}
+
+.btn.primary:hover:not(:disabled) { background: var(--chalk); border-color: var(--chalk); }
+
+.btn:disabled { opacity: .3; cursor: not-allowed; }
+
+.keyhint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--chalk-soft);
+}
+
+/* 下段：時間の設定（黒板の下の粉受けのような段） */
+.settings {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1.5px solid var(--chalk-faint);
+  display: grid;
+  gap: 14px;
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 3.5em auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.setting > span:first-child {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.setting[data-mode="focus"] > span:first-child { color: var(--yellow); }
+.setting[data-mode="break"] > span:first-child { color: var(--blue); }
+
+.stepper {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--chalk-soft);
+  border-radius: 6px;
+}
+
+.stepper button {
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--chalk);
+  background: transparent;
+  border: 0;
+}
+
+.stepper button:hover:not(:disabled) { background: var(--chalk-faint); }
+
+.stepper label {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 0 4px;
+  font-size: 14px;
+  color: var(--chalk-soft);
+}
+
+.stepper input {
+  width: 2.6em;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--chalk);
+  background: transparent;
+  border: 0;
+  -moz-appearance: textfield;
+}
+
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.presets button {
+  padding: 4px 12px;
+  font-size: 14px;
+  color: var(--chalk-soft);
+  background: transparent;
+  border: 1px dashed var(--chalk-faint);
+  border-radius: 999px;
+}
+
+.presets button:hover:not(:disabled) { color: var(--chalk); border-color: var(--chalk-soft); }
+
+.presets button[aria-pressed="true"] {
+  color: var(--board-deep);
+  background: var(--chalk);
+  border: 1px solid var(--chalk);
+}
+
+.name-setting {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 16em) 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.name-setting > label { font-size: 16px; font-weight: 600; }
+
+.name-setting input {
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--chalk);
+  background: transparent;
+  border: 1.5px solid var(--chalk-soft);
+  border-radius: 6px;
+}
+
+.name-setting input::placeholder { color: var(--chalk-soft); }
+
+.name-setting small { font-size: 13px; color: var(--chalk-soft); }
+
+.settings :disabled { opacity: .35; cursor: not-allowed; }
+
+.settings-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--chalk-soft);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .record { text-align: left; }
+  .tally { justify-content: flex-start; margin-left: 0; }
+  .setting { grid-template-columns: 3em auto; }
+  .stepper { justify-self: start; }
+  .buttons { gap: 8px; width: 100%; flex-wrap: nowrap; }
+  .btn { min-width: 0; flex: 1; max-width: 120px; padding: 11px 10px; letter-spacing: 0.06em; }
+  .presets { grid-column: 1 / -1; }
+  .name-setting { grid-template-columns: 3em 1fr; }
+  .name-setting small { grid-column: 1 / -1; }
+  .keyhint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
